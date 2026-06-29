@@ -1,0 +1,18 @@
+# Rust / Cargo
+target/
+**/target/
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+build/
+
+# Local env
+.env
+.env.local
+.env.*.local
+
+# VS Code
+.vscode/
+*.code-workspace
