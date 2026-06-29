@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "aws-clone-s3.name" . }}
+  labels:
+    app: {{ include "aws-clone-s3.name" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "aws-clone-s3.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "aws-clone-s3.name" . }}
+    spec:
+      serviceAccountName: {{ include "aws-clone-s3.name" . }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+          env:
+            - name: PORT
+              value: "{{ .Values.config.port }}"
+            - name: DYNAMODB_ENDPOINT
+              value: "{{ .Values.config.dynamodbEndpoint }}"
+            - name: DYNAMODB_REGION
+              value: "{{ .Values.config.dynamodbRegion }}"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aws-clone-jwt-secret
+                  key: jwt-secret
+                  optional: true
+            - name: JWT_SECRET
+              value: "{{ .Values.config.jwtSecret }}"
+            - name: RUST_LOG
+              value: "{{ .Values.config.rustLog }}"
+            - name: MAX_OBJECT_SIZE
+              value: "{{ .Values.config.maxObjectSize }}"
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "aws-clone-iam.fullname" . }}
+  labels:
+    {{- include "aws-clone-iam.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "aws-clone-iam.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "aws-clone-iam.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "{{ .Values.config.port }}"
+            - name: DYNAMODB_ENDPOINT
+              value: "{{ .Values.config.dynamodbEndpoint }}"
+            - name: JWT_SECRET
+              value: "{{ .Values.config.jwtSecret }}"
+            - name: JWT_EXPIRATION_SECS
+              value: "{{ .Values.config.jwtExpirationSecs }}"
+            - name: REFRESH_EXPIRATION_SECS
+              value: "{{ .Values.config.refreshExpirationSecs }}"
+            - name: RUST_LOG
+              value: "{{ .Values.config.rustLog }}"
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

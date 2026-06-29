@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: aws-clone-dynamodb
+    ports:
+      - "8000:8000"
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /data"
+    volumes:
+      - dynamodb-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:8000 > /dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  iam:
+    build:
+      context: ./aws-clone-iam
+      dockerfile: Dockerfile
+    container_name: aws-clone-iam
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - DYNAMODB_ENDPOINT=http://dynamodb-local:8000
+      - DYNAMODB_REGION=us-east-1
+      - JWT_SECRET=aws-clone-dev-secret
+      - JWT_EXPIRATION_SECS=900
+      - REFRESH_EXPIRATION_SECS=604800
+      - RUST_LOG=info
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+    restart: unless-stopped
+
+  s3:
+    build:
+      context: ./aws-clone-s3
+      dockerfile: Dockerfile
+    container_name: aws-clone-s3
+    ports:
+      - "3006:3006"
+    environment:
+      - PORT=3006
+      - DYNAMODB_ENDPOINT=http://dynamodb-local:8000
+      - DYNAMODB_REGION=us-east-1
+      - JWT_SECRET=aws-clone-dev-secret
+      - MAX_OBJECT_SIZE=4194304
+      - RUST_LOG=info
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dynamodb-data:
+    driver: local

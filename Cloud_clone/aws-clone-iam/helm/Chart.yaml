@@ -1,0 +1,6 @@
+apiVersion: v2
+name: aws-clone-iam
+description: AWS IAM mock service - JWT authentication
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

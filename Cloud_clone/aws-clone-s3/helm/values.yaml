@@ -1,0 +1,38 @@
+replicaCount: 2
+
+image:
+  repository: aws-clone/s3
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  port: 3006
+  targetPort: 3006
+
+ingress:
+  enabled: true
+  host: s3.aws-clone.local
+  path: /api/v1/s3(/|$)(.*)
+  pathType: Prefix
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+config:
+  port: "3006"
+  dynamodbEndpoint: "http://dynamodb-local:8000"
+  dynamodbRegion: "us-east-1"
+  jwtSecret: "aws-clone-dev-secret"
+  rustLog: "info"
+  maxObjectSize: "409600"

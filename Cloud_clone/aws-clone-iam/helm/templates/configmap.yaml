@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "aws-clone-iam.fullname" . }}-config
+  labels:
+    {{- include "aws-clone-iam.labels" . | nindent 4 }}
+data:
+  PORT: "{{ .Values.config.port }}"
+  DYNAMODB_ENDPOINT: "{{ .Values.config.dynamodbEndpoint }}"
+  JWT_EXPIRATION_SECS: "{{ .Values.config.jwtExpirationSecs }}"
+  REFRESH_EXPIRATION_SECS: "{{ .Values.config.refreshExpirationSecs }}"
+  RUST_LOG: "{{ .Values.config.rustLog }}"

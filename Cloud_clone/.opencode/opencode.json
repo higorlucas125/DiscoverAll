@@ -1,0 +1,29 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "aws-architect",
+  "instructions": [
+    ".opencode/instructions/ARCHITECTURE.md",
+    ".opencode/instructions/BACKEND-RULES.md",
+    ".opencode/instructions/FRONTEND-RULES.md",
+    ".opencode/instructions/INFRA-RULES.md"
+  ],
+  "agent": {
+    "aws-architect": {
+      "description": "Arquiteto principal do ecossistema AWS clone. Orquestra o desenvolvimento dos serviços (IAM, EC2, ECS, API Gateway, ELB, S3, CloudWatch) e do dashboard frontend.",
+      "mode": "primary"
+    },
+    "aws-backend-dev": {
+      "description": "Desenvolvedor backend Rust/Axum especializado em Clean Architecture. Cria e mantém os serviços do ecossistema AWS clone.",
+      "mode": "subagent"
+    },
+    "aws-frontend-dev": {
+      "description": "Desenvolvedor frontend React/Vite/TypeScript. Cria o dashboard AWS-like unificado que consome todos os serviços.",
+      "mode": "subagent"
+    }
+  },
+  "permission": {
+    "edit": "allow",
+    "bash": "ask",
+    "read": "allow"
+  }
+}

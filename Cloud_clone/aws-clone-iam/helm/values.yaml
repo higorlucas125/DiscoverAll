@@ -1,0 +1,42 @@
+replicaCount: 2
+
+image:
+  repository: aws-clone/iam
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  port: 3001
+  targetPort: 3001
+
+ingress:
+  enabled: true
+  host: iam.aws-clone.local
+  path: /api/v1/iam(/|$)(.*)
+  pathType: Prefix
+
+config:
+  port: "3001"
+  dynamodbEndpoint: "http://dynamodb-local:8000"
+  jwtSecret: "aws-clone-dev-secret"
+  jwtExpirationSecs: "900"
+  refreshExpirationSecs: "604800"
+  rustLog: "info"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+serviceAccount:
+  create: true
+  name: aws-clone-iam
